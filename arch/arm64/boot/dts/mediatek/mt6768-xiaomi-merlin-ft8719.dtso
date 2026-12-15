@@ -1,0 +1,65 @@
+// SPDX-License-Identifier: GPL-2.0-only OR MIT
+/dts-v1/;
+/plugin/;
+
+#include <dt-bindings/gpio/gpio.h>
+#include <dt-bindings/interrupt-controller/irq.h>
+
+&dsi0 {
+	#address-cells = <1>;
+	#size-cells = <0>;
+	status = "okay";
+
+	panel: panel@0 {
+		compatible = "truly,ft8719-fhdp";
+		reg = <0>;
+		pinctrl-0 = <&panel_pins>;
+		pinctrl-names = "default";
+
+		vddio-supply = <&mt6358_vio18_reg>;
+		vddpos-supply = <&reg_lcd_bias_enp>;
+		vddneg-supply = <&reg_lcd_bias_enn>;
+		reset-gpios = <&pio 45 GPIO_ACTIVE_LOW>;
+
+		port {
+			ft8719_in: endpoint {
+				remote-endpoint = <&dsi_out>;
+			};
+		};
+	};
+};
+
+&dsi_out {
+	remote-endpoint = <&ft8719_in>;
+};
+
+&mipi_tx0 {
+	status = "okay";
+};
+
+&spi0 {
+	pinctrl-0 = <&spi0_pins>;
+	pinctrl-names = "default";
+	mediatek,pad-select = <0>;
+	#address-cells = <1>;
+	#size-cells = <0>;
+	status = "okay";
+
+	touchscreen@0 {
+		compatible = "focaltech,ft8719-spi";
+		reg = <0>;
+		pinctrl-0 = <&touch_pins>;
+		pinctrl-names = "default";
+		spi-cpha;
+		spi-cs-setup-delay-ns = <230>;
+		spi-max-frequency = <8000000>;
+
+		firmware-name = "focaltech_ts_fw_xinli.bin";
+
+		interrupts-extended = <&pio 1 IRQ_TYPE_EDGE_FALLING>;
+		reset-gpios = <&pio 92 GPIO_ACTIVE_LOW>;
+		touchscreen-size-x = <1080>;
+		touchscreen-size-y = <2340>;
+		panel = <&panel>;
+	};
+};
