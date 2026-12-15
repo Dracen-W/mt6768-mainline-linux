@@ -1,0 +1,78 @@
+# SPDX-License-Identifier: (GPL-2.0-only OR BSD-2-Clause)
+%YAML 1.2
+---
+$id: http://devicetree.org/schemas/display/panel/truly,ft8719-fhdp.yaml#
+$schema: http://devicetree.org/meta-schemas/core.yaml#
+
+title: Truly FT8719 FHD+ MIPI-DSI LCD panel
+
+maintainers:
+  - Dracen W <dracen1111@gmail.com>
+
+description:
+  Truly (Xinli) 6.53-inch 1080x2340 FHD+ in-cell TDDI MIPI-DSI video-mode
+  LCD panel driven by the FocalTech FT8719 display controller IC.
+
+allOf:
+  - $ref: panel-common.yaml#
+
+properties:
+  compatible:
+    const: truly,ft8719-fhdp
+
+  reg:
+    maxItems: 1
+    description: DSI virtual channel of the panel.
+
+  reset-gpios: true
+
+  vddio-supply:
+    description: 1.8V digital I/O supply regulator.
+
+  vddpos-supply:
+    description: Positive LCD bias supply regulator (typically +5.5V).
+
+  vddneg-supply:
+    description: Negative LCD bias supply regulator (typically -5.5V).
+
+  backlight: true
+  port: true
+  rotation: true
+
+required:
+  - compatible
+  - reg
+  - reset-gpios
+  - vddio-supply
+  - vddpos-supply
+  - vddneg-supply
+  - port
+
+unevaluatedProperties: false
+
+examples:
+  - |
+    #include <dt-bindings/gpio/gpio.h>
+
+    dsi {
+        #address-cells = <1>;
+        #size-cells = <0>;
+
+        panel@0 {
+            compatible = "truly,ft8719-fhdp";
+            reg = <0>;
+            vddio-supply = <&mt6358_vio18_reg>;
+            vddpos-supply = <&reg_lcd_bias_enp>;
+            vddneg-supply = <&reg_lcd_bias_enn>;
+            reset-gpios = <&pio 45 GPIO_ACTIVE_LOW>;
+            backlight = <&backlight>;
+
+            port {
+                panel_in: endpoint {
+                    remote-endpoint = <&dsi_out>;
+                };
+            };
+        };
+    };
+
+...
