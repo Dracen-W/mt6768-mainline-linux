@@ -1,0 +1,94 @@
+# SPDX-License-Identifier: (GPL-2.0-only OR BSD-2-Clause)
+%YAML 1.2
+---
+$id: http://devicetree.org/schemas/input/touchscreen/focaltech,ft8719-spi.yaml#
+$schema: http://devicetree.org/meta-schemas/core.yaml#
+
+title: FocalTech FT8719 SPI Touchscreen Controller
+
+maintainers:
+  - Dracen W <dracen1111@gmail.com>
+
+description:
+  Flashless FocalTech FT8719 in-cell touchscreen controller connected
+  over SPI (Mode 1). Application firmware is uploaded to on-chip PRAM
+  by the host on boot and after power loss. On in-cell TDDI panels the
+  analog and I/O power rails are typically shared with the display panel
+  and power sequencing is coordinated via the optional panel phandle.
+
+allOf:
+  - $ref: touchscreen.yaml#
+  - $ref: /schemas/spi/spi-peripheral-props.yaml#
+
+properties:
+  compatible:
+    const: focaltech,ft8719-spi
+
+  reg:
+    maxItems: 1
+
+  interrupts:
+    maxItems: 1
+
+  reset-gpios:
+    maxItems: 1
+
+  vdd-supply:
+    description: Analog power supply regulator for the touch controller.
+
+  vio-supply:
+    description: I/O interface power supply regulator.
+
+  firmware-name:
+    maxItems: 1
+    description: Name of the PRAM application firmware binary.
+
+  panel: true
+
+  spi-cpha: true
+  spi-cpol: false
+
+  spi-max-frequency:
+    maximum: 10000000
+
+  touchscreen-size-x: true
+  touchscreen-size-y: true
+
+required:
+  - compatible
+  - reg
+  - interrupts
+  - reset-gpios
+  - touchscreen-size-x
+  - touchscreen-size-y
+
+unevaluatedProperties: false
+
+examples:
+  - |
+    #include <dt-bindings/gpio/gpio.h>
+    #include <dt-bindings/interrupt-controller/irq.h>
+
+    spi {
+        #address-cells = <1>;
+        #size-cells = <0>;
+
+        touchscreen@0 {
+            compatible = "focaltech,ft8719-spi";
+            reg = <0>;
+            spi-cpha;
+            spi-cs-setup-delay-ns = <230>;
+            spi-max-frequency = <8000000>;
+            interrupt-parent = <&pio>;
+            interrupts = <1 IRQ_TYPE_EDGE_FALLING>;
+            reset-gpios = <&pio 92 GPIO_ACTIVE_LOW>;
+            vdd-supply = <&vdd_ts>;
+            vio-supply = <&vio_ts>;
+            panel = <&panel>;
+            firmware-name = "focaltech/ft8719.bin";
+            touchscreen-size-x = <1080>;
+            touchscreen-size-y = <2340>;
+        };
+    };
+
+...
