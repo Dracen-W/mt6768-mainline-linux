@@ -814,6 +814,21 @@ config TOUCHSCREEN_PENMOUNT
 	  To compile this driver as a module, choose M here: the
 	  module will be called penmount.
 
+config TOUCHSCREEN_FOCALTECH_FT8719_SPI
+	tristate "FocalTech FT8719 SPI Touchscreen support"
+	depends on SPI
+	depends on DRM || !DRM
+	select CRC_CCITT
+	select FW_LOADER
+	help
+	  Say Y here if you have a FocalTech FT8719 flashless in-cell
+	  touchscreen controller connected over SPI.
+
+	  If unsure, say N.
+
+	  To compile this driver as a module, choose M here: the
+	  module will be called focaltech_ft8719_spi.
+
 config TOUCHSCREEN_EDT_FT5X06
 	tristate "EDT FocalTech FT5x06 I2C Touchscreen support"
 	depends on I2C
